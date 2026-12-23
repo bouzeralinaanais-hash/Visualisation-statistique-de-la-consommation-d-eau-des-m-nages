@@ -1,7 +1,4 @@
-# ============================================================
-# PROJET : ANALYSE DE LA CONSOMMATION D'EAU DES MÉNAGES
-# Fichier : analyse.py
-# ============================================================
+
 
 import pandas as pd
 import numpy as np
@@ -12,10 +9,8 @@ import os
 import warnings
 warnings.filterwarnings('ignore')
 
-# Création du dossier figures
 os.makedirs("figures", exist_ok=True)
 
-# ---------- THÈME GLOBAL "EAU" ----------
 PALETTE = ["#0077B6", "#00B4D8", "#90E0EF", "#48CAE4", "#023E8A", "#0096C7", "#ADE8F4"]
 sns.set_theme(style="whitegrid", palette=PALETTE, font="DejaVu Sans")
 plt.rcParams.update({
@@ -36,9 +31,7 @@ plt.rcParams.update({
 })
 print("✅ Thème configuré.")
 
-# ============================================================
-# ÉTAPE 1 : IMPORTATION & INSPECTION
-# ============================================================
+
 print("\n" + "="*60)
 print("ÉTAPE 1 : IMPORTATION & INSPECTION")
 print("="*60)
@@ -57,9 +50,7 @@ manquants = df.isnull().sum().sort_values(ascending=False)
 print(manquants[manquants > 0])
 print(f"\nDoublons : {df.duplicated().sum()}")
 
-# ============================================================
-# ÉTAPE 2 : NETTOYAGE
-# ============================================================
+
 print("\n" + "="*60)
 print("ÉTAPE 2 : NETTOYAGE")
 print("="*60)
@@ -69,7 +60,6 @@ df = df.dropna(subset=["eau_menage_litres_an"])
 df = df.drop_duplicates()
 print(f"Lignes avant : {n_avant} | après : {len(df)}")
 
-# Règles métier
 df.loc[df["lave_vaisselle"] == "no", "utilisations_lave_vaisselle_semaine"] = \
     df.loc[df["lave_vaisselle"] == "no", "utilisations_lave_vaisselle_semaine"].fillna(0)
 df.loc[df["arrosage_jardin"] == "no", "arrosage_jardin_par_semaine"] = \
@@ -85,7 +75,6 @@ for col in cols_num:
 
 print(f"Valeurs manquantes restantes : {df.isnull().sum().sum()}")
 
-# Variables dérivées
 df["eau_menage_m3"] = df["eau_menage_litres_an"] / 1000
 df["eau_par_personne_m3_jour"] = df["eau_par_personne_litres_jour"] / 1000
 df["tranche_menage"] = pd.cut(df["nombre_personnes"],
@@ -96,9 +85,7 @@ df["part_cuisine_pct"] = 100 * df["eau_cuisine_litres_an"] / df["eau_menage_litr
 df["part_exterieur_pct"] = 100 * df["eau_exterieur_litres_an"] / df["eau_menage_litres_an"]
 print("✅ Nettoyage terminé.")
 
-# ============================================================
-# ÉTAPE 3 : STATISTIQUES DESCRIPTIVES
-# ============================================================
+
 print("\n" + "="*60)
 print("ÉTAPE 3 : STATISTIQUES DESCRIPTIVES")
 print("="*60)
@@ -116,14 +103,11 @@ print("\n--- Par tranche de ménage ---")
 print(df.groupby("tranche_menage")["eau_menage_m3"]
         .agg(["count", "mean", "median"]).round(2))
 
-# ============================================================
-# GRAPHIQUES
-# ============================================================
+
 print("\n" + "="*60)
 print("GÉNÉRATION DES GRAPHIQUES")
 print("="*60)
 
-# --- G1 : Histogramme consommation ---
 fig, ax = plt.subplots()
 sns.histplot(df["eau_menage_m3"], bins=30, kde=True, color=PALETTE[0], edgecolor="white", ax=ax)
 ax.axvline(df["eau_menage_m3"].mean(), color="#E63946", ls="--", lw=2,
@@ -137,7 +121,6 @@ ax.legend()
 plt.savefig("figures/01_histogramme_conso.png")
 plt.show()
 
-# --- G2 : Boxplot par type de logement ---
 fig, ax = plt.subplots()
 sns.boxplot(data=df, x="type_logement", y="eau_menage_m3", palette=PALETTE, ax=ax)
 sns.stripplot(data=df, x="type_logement", y="eau_menage_m3", color="black", size=3, alpha=0.4, ax=ax)
@@ -148,7 +131,6 @@ plt.xticks(rotation=20)
 plt.savefig("figures/02_boxplot_logement.png")
 plt.show()
 
-# --- G3 : Boxplot par tranche ---
 fig, ax = plt.subplots()
 sns.boxplot(data=df, x="tranche_menage", y="eau_menage_m3", palette=PALETTE, ax=ax)
 ax.set_title("Consommation annuelle selon la taille du ménage")
@@ -157,7 +139,6 @@ ax.set_ylabel("Consommation annuelle (m³)")
 plt.savefig("figures/03_boxplot_tranche.png")
 plt.show()
 
-# --- G4 : Nuage de points + corrélation ---
 fig, ax = plt.subplots()
 sns.regplot(data=df, x="nombre_personnes", y="eau_menage_m3",
             scatter_kws={"s": 40, "alpha": 0.5, "color": PALETTE[0]},
@@ -171,7 +152,6 @@ plt.show()
 print(f"\nCorrélation Pearson r = {r:.3f} | p = {p:.4f}")
 print(f"Corrélation Spearman rho = {stats.spearmanr(df['nombre_personnes'], df['eau_menage_m3'])[0]:.3f}")
 
-# --- G5 : Matrice de corrélation ---
 cols_corr = ["nombre_personnes", "douches_par_semaine", "duree_douche_minutes",
              "utilisations_lave_vaisselle_semaine", "utilisations_lave_linge_semaine",
              "arrosage_jardin_par_semaine", "eau_salle_de_bain_litres_an",
@@ -185,7 +165,6 @@ ax.set_title("Matrice de corrélation des variables numériques")
 plt.savefig("figures/05_matrice_correlation.png")
 plt.show()
 
-# --- G6 : Barres par usage ---
 usages = {
     "Salle de bain": df["eau_salle_de_bain_litres_an"].sum(),
     "Cuisine":       df["eau_cuisine_litres_an"].sum(),
@@ -205,7 +184,6 @@ ax.set_ylim(0, max(parts.values()) * 1.15)
 plt.savefig("figures/06_barres_usages.png")
 plt.show()
 
-# --- G7 : Barres groupées usage x logement ---
 df_group = df.groupby("type_logement")[
     ["eau_salle_de_bain_litres_an", "eau_cuisine_litres_an", "eau_exterieur_litres_an"]
 ].mean()
@@ -219,7 +197,6 @@ plt.xticks(rotation=20)
 plt.savefig("figures/07_barres_usages_logement.png")
 plt.show()
 
-# --- G8 : Distribution conso/personne/jour ---
 fig, ax = plt.subplots()
 sns.histplot(df["eau_par_personne_litres_jour"], bins=30, kde=True,
              color=PALETTE[1], edgecolor="white", ax=ax)
@@ -232,7 +209,6 @@ ax.legend()
 plt.savefig("figures/08_histo_conso_personne.png")
 plt.show()
 
-# --- G9 : Comparaison mensuelle ---
 fig, ax = plt.subplots()
 sns.boxplot(data=df, x="mois", y="eau_menage_m3", palette=PALETTE, ax=ax)
 ax.set_title("Comparaison de la consommation annuelle : Août vs Septembre 2019")
@@ -241,7 +217,6 @@ ax.set_ylabel("Consommation annuelle (m³)")
 plt.savefig("figures/09_comparaison_mois.png")
 plt.show()
 
-# --- G10 : Top 10 zones ---
 top_zones = df.groupby("zone")["eau_menage_m3"].mean().sort_values(ascending=False).head(10)
 fig, ax = plt.subplots()
 bars = ax.barh(top_zones.index[::-1], top_zones.values[::-1],
@@ -255,7 +230,6 @@ ax.set_ylabel("Zone")
 plt.savefig("figures/10_top_zones.png")
 plt.show()
 
-# --- G11 : Impact des équipements ---
 fig, axes = plt.subplots(1, 2, figsize=(14, 5))
 sns.boxplot(data=df, x="lave_vaisselle", y="eau_menage_m3", palette=PALETTE, ax=axes[0])
 axes[0].set_title("Consommation selon présence d'un lave-vaisselle")
@@ -269,9 +243,7 @@ plt.tight_layout()
 plt.savefig("figures/11_impact_equipements.png")
 plt.show()
 
-# ============================================================
-# ÉTAPE 4 : SYNTHÈSE
-# ============================================================
+
 print("\n" + "="*60)
 print("SYNTHÈSE DES RÉSULTATS")
 print("="*60)
@@ -304,10 +276,7 @@ synth.to_csv("figures/tableau_synthese.csv", index=False)
 
 print("\n✅ ANALYSE TERMINÉE — 11 graphiques sauvegardés dans /figures")
 
-# ============================================================
-# FIGURE DU RAPPORT : consommation selon le nombre de personnes
-# (fichier Yorkshire complet, le même que dans le rapport)
-# ============================================================
+
 df_york = pd.read_csv("Yorkshire Water consumer habits.csv",
                       low_memory=False).drop_duplicates()
 
