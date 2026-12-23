@@ -1,0 +1,10 @@
+Indicateur,Valeur
+Nombre de ménages analysés,13745
+Consommation moyenne annuelle,147 m³/an
+Consommation médiane annuelle,122 m³/an
+Écart-type,106 m³/an
+Consommation moyenne par personne/jour,163 L/j
+Part salle de bain,72.5 %
+Part cuisine,26.7 %
+Part extérieur,0.9 %
+Corrélation personnes/consommation,r = 0.67
